@@ -45,6 +45,7 @@ public partial class MainViewModel : ObservableObject
     private bool _isShowingOverview = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy))]
     private bool _isScanning;
 
     [ObservableProperty]
@@ -52,6 +53,12 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _showFreeAndUnknown = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy))]
+    private bool _isFindingDuplicates;
+
+    public bool IsBusy => IsScanning || IsFindingDuplicates;
 
     [ObservableProperty]
     private FileSystemNode? _currentRoot;
@@ -353,12 +360,13 @@ public partial class MainViewModel : ObservableObject
     {
         var target = node ?? SelectedNode;
         if (target == null || target.IsSpecial) return;
+        string? rescanPath = GetParentRescanPath(target);
         if (FileOperationsService.MoveToRecycleBin(target.FullPath, target.IsDirectory))
         {
             target.Parent?.Children.Remove(target);
             StatusMessage = $"Moved to Recycle Bin: {target.Name}";
-            if (CurrentRoot != null)
-                await StartScanAsync(CurrentRoot.FullPath);
+            if (!string.IsNullOrEmpty(rescanPath))
+                await StartScanAsync(rescanPath);
         }
     }
 
@@ -367,13 +375,28 @@ public partial class MainViewModel : ObservableObject
     {
         var target = node ?? SelectedNode;
         if (target == null || target.IsSpecial) return;
+        string? rescanPath = GetParentRescanPath(target);
         if (FileOperationsService.DeletePermanently(target.FullPath, target.IsDirectory))
         {
             target.Parent?.Children.Remove(target);
             StatusMessage = $"Permanently deleted: {target.Name}";
-            if (CurrentRoot != null)
-                await StartScanAsync(CurrentRoot.FullPath);
+            if (!string.IsNullOrEmpty(rescanPath))
+                await StartScanAsync(rescanPath);
         }
+    }
+
+    private string? GetParentRescanPath(FileSystemNode target)
+    {
+        // File deleted -> rescan its containing folder
+        // Folder deleted -> go up to its parent folder and rescan it
+        if (target.Parent != null && !target.Parent.IsSpecial && Directory.Exists(target.Parent.FullPath))
+            return target.Parent.FullPath;
+
+        string? parentDir = Path.GetDirectoryName(target.FullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        if (!string.IsNullOrEmpty(parentDir) && Directory.Exists(parentDir))
+            return parentDir;
+
+        return CurrentRoot?.FullPath;
     }
 
     [RelayCommand]

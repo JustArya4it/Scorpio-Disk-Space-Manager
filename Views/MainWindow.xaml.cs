@@ -59,4 +59,10 @@ public partial class MainWindow : Window
             await ViewModel.OpenOrScanDriveAsync(drive);
         }
     }
+
+    private void TreeViewItem_RequestBringIntoView(object sender, RequestBringIntoViewEventArgs e)
+    {
+        // Prevent the TreeView from auto-scrolling horizontally when selecting or double-clicking items
+        e.Handled = true;
+    }
 }

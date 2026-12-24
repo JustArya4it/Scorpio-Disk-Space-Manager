@@ -48,8 +48,81 @@ public static class FileOperationsService
             Clipboard.SetText(path);
     }
 
+    public static bool CanDeleteAll(string path, bool isDirectory, out List<string> blockedItems)
+    {
+        blockedItems = new List<string>();
+        try
+        {
+            if (isDirectory)
+            {
+                if (!Directory.Exists(path)) return true;
+                foreach (var file in Directory.EnumerateFiles(path, "*", System.IO.SearchOption.AllDirectories))
+                {
+                    if (!CanAccessForDelete(file))
+                        blockedItems.Add(file);
+                }
+            }
+            else
+            {
+                if (File.Exists(path) && !CanAccessForDelete(path))
+                    blockedItems.Add(path);
+            }
+        }
+        catch (Exception ex)
+        {
+            blockedItems.Add($"{path} ({ex.Message})");
+        }
+        return blockedItems.Count == 0;
+    }
+
+    private static bool CanAccessForDelete(string filePath)
+    {
+        try
+        {
+            var attrs = File.GetAttributes(filePath);
+            if ((attrs & FileAttributes.ReadOnly) != 0)
+                return false;
+
+            using var stream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool ShowBlockedWarningIfAny(string path, bool isDirectory)
+    {
+        if (!CanDeleteAll(path, isDirectory, out var blocked))
+        {
+            string preview = string.Join("\n", blocked.Take(10));
+            if (blocked.Count > 10)
+                preview += $"\n...and {blocked.Count - 10} more.";
+
+            MessageBox.Show(
+                $"Cannot delete because {blocked.Count} file(s) are locked, read-only, or inaccessible.\nNothing was deleted.\n\n{preview}",
+                "Deletion Cancelled",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return false;
+        }
+        return true;
+    }
+
     public static bool MoveToRecycleBin(string path, bool isDirectory)
     {
+        if (!ShowBlockedWarningIfAny(path, isDirectory))
+            return false;
+
+        var confirm = MessageBox.Show(
+            $"All items are accessible and ready to be moved to the Recycle Bin.\n\nDo you want to delete:\n{path}?",
+            "Confirm Move to Recycle Bin",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes) return false;
+
         try
         {
             if (isDirectory)
@@ -67,6 +140,9 @@ public static class FileOperationsService
 
     public static bool DeletePermanently(string path, bool isDirectory)
     {
+        if (!ShowBlockedWarningIfAny(path, isDirectory))
+            return false;
+
         var confirm = MessageBox.Show(
             $"Are you sure you want to PERMANENTLY delete:\n\n{path}\n\nThis action cannot be undone.",
             "Confirm Permanent Delete",
