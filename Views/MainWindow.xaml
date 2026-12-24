@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:ScorpioDiskSpaceManager.Controls"
         xmlns:vm="clr-namespace:ScorpioDiskSpaceManager.ViewModels"
         Title="Scorpio Disk Space Manager"
+        Icon="/brand_assets/windows/scorpio_app.ico"
         Width="1120" Height="720"
         MinWidth="900" MinHeight="580"
         WindowState="Normal"
@@ -62,6 +63,61 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
+        <!-- Sleek modern thin ScrollBar -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="{DynamicResource TextSecondaryBrush}"
+                                                        Opacity="0.45" CornerRadius="4" Margin="1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="8"/>
+                    <Setter Property="MinHeight" Value="8"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                        <Track.Thumb>
+                                            <Thumb>
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="Thumb">
+                                                        <Border Background="{DynamicResource TextSecondaryBrush}"
+                                                                Opacity="0.45" CornerRadius="4" Margin="1"/>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <ContextMenu x:Key="NodeContextMenu">
             <MenuItem Header="Open in Windows Explorer" Click="MenuOpenExplorer_Click"/>
             <MenuItem Header="Open PowerShell Here" Click="MenuOpenPowerShell_Click"/>
@@ -94,7 +150,7 @@
                               IsChecked="{Binding ShowFreeAndUnknown}"
                               Foreground="{DynamicResource TextSecondaryBrush}"
                               VerticalAlignment="Center" Margin="8,0,14,0"/>
-                    <Button Style="{StaticResource ToolbarButton}" Content="💡" FontSize="15" Padding="10,4"
+                    <Button Style="{StaticResource ToolbarButton}" Content="{Binding ThemeButtonContent}" FontSize="13" Padding="10,5"
                             ToolTip="Switch between Light screen and Dark screen"
                             Command="{Binding ToggleThemeCommand}"/>
                 </StackPanel>
@@ -132,7 +188,7 @@
                     </DockPanel>
 
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Drives}">
+                        <ItemsControl ItemsSource="{Binding Drives}" Margin="0,0,6,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Background="{DynamicResource SurfaceAltBrush}"

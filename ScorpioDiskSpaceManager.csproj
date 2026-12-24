@@ -12,10 +12,15 @@
     <ApplicationTitle>Scorpio Disk Space Manager</ApplicationTitle>
     <Version>1.0.0</Version>
     <Authors>JustArya4it</Authors>
+    <ApplicationIcon>brand_assets\windows\scorpio_app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="brand_assets\windows\scorpio_app.ico" />
   </ItemGroup>
 
   <ItemGroup>

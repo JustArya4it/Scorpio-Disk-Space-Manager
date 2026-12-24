@@ -53,7 +53,10 @@ public partial class MainViewModel : ObservableObject
     private bool _isScanning;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ThemeButtonContent))]
     private bool _isDarkTheme = true;
+
+    public string ThemeButtonContent => IsDarkTheme ? "💡 Light" : "🌙 Dark";
 
     [ObservableProperty]
     private bool _showFreeAndUnknown = true;
@@ -239,6 +242,7 @@ public partial class MainViewModel : ObservableObject
         var progress = new Progress<ScanProgress>(p =>
         {
             ScanPathText = p.CurrentPath;
+            StatusMessage = $"Scanning: {p.CurrentPath}";
             ScanStatsText = $"{p.FilesScanned:N0} files  |  {p.FoldersScanned:N0} folders  |  {SizeFormatter.Format(p.BytesFound)}  |  {p.Elapsed:mm\\:ss}";
         });
 
