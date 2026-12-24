@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ScorpioDiskSpaceManager.Models;
 using ScorpioDiskSpaceManager.Services;
+using ScorpioDiskSpaceManager.Views;
 using Forms = System.Windows.Forms;
 
 namespace ScorpioDiskSpaceManager.ViewModels;
@@ -36,6 +37,8 @@ public partial class MainViewModel : ObservableObject
     private string _selectedFileFilter = "Files > 100 MB";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBusy))]
+    [NotifyPropertyChangedFor(nameof(IsNotBusy))]
     private bool _isFindingDuplicates;
 
     [ObservableProperty]
@@ -46,6 +49,7 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBusy))]
+    [NotifyPropertyChangedFor(nameof(IsNotBusy))]
     private bool _isScanning;
 
     [ObservableProperty]
@@ -55,6 +59,7 @@ public partial class MainViewModel : ObservableObject
     private bool _showFreeAndUnknown = true;
 
     public bool IsBusy => IsScanning || IsFindingDuplicates;
+    public bool IsNotBusy => !IsBusy;
 
     [ObservableProperty]
     private FileSystemNode? _currentRoot;
@@ -129,7 +134,7 @@ public partial class MainViewModel : ObservableObject
         var selected = Drives.Where(d => d.IsSelected).ToList();
         if (selected.Count == 0)
         {
-            MessageBox.Show("Please check at least one drive to scan, or click a drive's Scan button.",
+            ThemedMessageBox.Show("Please check at least one drive to scan, or click a drive's Scan button.",
                 "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -253,7 +258,7 @@ public partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             StatusMessage = $"Scan error: {ex.Message}";
-            MessageBox.Show($"Error scanning path:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Error);
+            ThemedMessageBox.Show($"Error scanning path:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -473,7 +478,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (CurrentRoot == null)
         {
-            MessageBox.Show("Please scan a drive or folder first.", "Export Report", MessageBoxButton.OK, MessageBoxImage.Information);
+            ThemedMessageBox.Show("Please scan a drive or folder first.", "Export Report", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -495,7 +500,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (CurrentRoot == null)
         {
-            MessageBox.Show("Please scan a drive or folder first.", "Export Report", MessageBoxButton.OK, MessageBoxImage.Information);
+            ThemedMessageBox.Show("Please scan a drive or folder first.", "Export Report", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 

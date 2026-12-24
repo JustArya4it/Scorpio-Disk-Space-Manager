@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using Microsoft.VisualBasic.FileIO;
+using ScorpioDiskSpaceManager.Views;
 
 namespace ScorpioDiskSpaceManager.Services;
 
@@ -19,7 +20,7 @@ public static class FileOperationsService
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Could not open Explorer:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedMessageBox.Show($"Could not open Explorer:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -38,7 +39,7 @@ public static class FileOperationsService
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Could not open PowerShell:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedMessageBox.Show($"Could not open PowerShell:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -100,7 +101,7 @@ public static class FileOperationsService
             if (blocked.Count > 10)
                 preview += $"\n...and {blocked.Count - 10} more.";
 
-            MessageBox.Show(
+            ThemedMessageBox.Show(
                 $"Cannot delete because {blocked.Count} file(s) are locked, read-only, or inaccessible.\nNothing was deleted.\n\n{preview}",
                 "Deletion Cancelled",
                 MessageBoxButton.OK,
@@ -115,7 +116,7 @@ public static class FileOperationsService
         if (!ShowBlockedWarningIfAny(path, isDirectory))
             return false;
 
-        var confirm = MessageBox.Show(
+        var confirm = ThemedMessageBox.Show(
             $"All items are accessible and ready to be moved to the Recycle Bin.\n\nDo you want to delete:\n{path}?",
             "Confirm Move to Recycle Bin",
             MessageBoxButton.YesNo,
@@ -133,7 +134,7 @@ public static class FileOperationsService
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to move to Recycle Bin:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Error);
+            ThemedMessageBox.Show($"Failed to move to Recycle Bin:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
     }
@@ -143,7 +144,7 @@ public static class FileOperationsService
         if (!ShowBlockedWarningIfAny(path, isDirectory))
             return false;
 
-        var confirm = MessageBox.Show(
+        var confirm = ThemedMessageBox.Show(
             $"Are you sure you want to PERMANENTLY delete:\n\n{path}\n\nThis action cannot be undone.",
             "Confirm Permanent Delete",
             MessageBoxButton.YesNo,
@@ -161,7 +162,7 @@ public static class FileOperationsService
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Failed to delete:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Error);
+            ThemedMessageBox.Show($"Failed to delete:\n{ex.Message}", "Scorpio Disk Space Manager", MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
     }
