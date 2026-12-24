@@ -20,6 +20,26 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<FileSystemNode> RootTreeItems { get; } = new();
     public ObservableCollection<ExtensionStat> Extensions { get; } = new();
     public ObservableCollection<FileSystemNode> Breadcrumbs { get; } = new();
+    public ObservableCollection<DuplicateFileItem> DuplicateFiles { get; } = new();
+    public ObservableCollection<FileSystemNode> FilteredFiles { get; } = new();
+
+    public string[] FileFilterOptions { get; } =
+    {
+        "Files > 100 MB",
+        "Files > 500 MB",
+        "Files > 1 GB",
+        "Older than 1 year",
+        "Older than 2 years"
+    };
+
+    [ObservableProperty]
+    private string _selectedFileFilter = "Files > 100 MB";
+
+    [ObservableProperty]
+    private bool _isFindingDuplicates;
+
+    [ObservableProperty]
+    private string _duplicateStatusText = "Click 'Find Duplicates' to scan by size + SHA-256 hash.";
 
     [ObservableProperty]
     private bool _isShowingOverview = true;
@@ -199,6 +219,9 @@ public partial class MainViewModel : ObservableObject
         RootTreeItems.Clear();
         Extensions.Clear();
         Breadcrumbs.Clear();
+        DuplicateFiles.Clear();
+        FilteredFiles.Clear();
+        DuplicateStatusText = "Click 'Find Duplicates' to scan by size + SHA-256 hash.";
         _navigationHistory.Clear();
         OnPropertyChanged(nameof(CanGoBack));
         StatusMessage = $"Scanning {path}...";
@@ -367,5 +390,106 @@ public partial class MainViewModel : ObservableObject
     {
         IsDarkTheme = !IsDarkTheme;
         App.ApplyTheme(IsDarkTheme);
+    }
+
+    [RelayCommand]
+    public async Task FindDuplicatesAsync()
+    {
+        if (CurrentRoot == null || IsFindingDuplicates) return;
+        IsFindingDuplicates = true;
+        DuplicateFiles.Clear();
+        DuplicateStatusText = "Scanning for duplicate files (SHA-256)...";
+
+        try
+        {
+            var cts = _scanCts ?? new CancellationTokenSource();
+            var dupes = await DuplicateFinderService.FindDuplicatesAsync(CurrentRoot, cts.Token);
+            foreach (var d in dupes)
+                DuplicateFiles.Add(d);
+
+            DuplicateStatusText = dupes.Count == 0
+                ? "No duplicate files found."
+                : $"Found {dupes.Count:N0} duplicate file entries.";
+        }
+        catch (OperationCanceledException)
+        {
+            DuplicateStatusText = "Duplicate scan cancelled.";
+        }
+        catch (Exception ex)
+        {
+            DuplicateStatusText = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            IsFindingDuplicates = false;
+        }
+    }
+
+    [RelayCommand]
+    public void ApplyFileFilter()
+    {
+        FilteredFiles.Clear();
+        if (CurrentRoot == null) return;
+
+        var allFiles = new List<FileSystemNode>();
+        DuplicateFinderService.CollectFiles(CurrentRoot, allFiles);
+
+        IEnumerable<FileSystemNode> query = SelectedFileFilter switch
+        {
+            "Files > 500 MB" => allFiles.Where(f => f.SizeBytes >= 500L * 1024 * 1024),
+            "Files > 1 GB" => allFiles.Where(f => f.SizeBytes >= 1024L * 1024 * 1024),
+            "Older than 1 year" => allFiles.Where(f => f.LastModified != DateTime.MinValue && f.LastModified < DateTime.Now.AddYears(-1)),
+            "Older than 2 years" => allFiles.Where(f => f.LastModified != DateTime.MinValue && f.LastModified < DateTime.Now.AddYears(-2)),
+            _ => allFiles.Where(f => f.SizeBytes >= 100L * 1024 * 1024)
+        };
+
+        foreach (var file in query.OrderByDescending(f => f.SizeBytes).Take(2000))
+            FilteredFiles.Add(file);
+
+        StatusMessage = $"Filter '{SelectedFileFilter}' matched {FilteredFiles.Count:N0} file(s).";
+    }
+
+    [RelayCommand]
+    public void ExportCsv()
+    {
+        if (CurrentRoot == null)
+        {
+            MessageBox.Show("Please scan a drive or folder first.", "Export Report", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export Scan Report (CSV)",
+            Filter = "CSV File (*.csv)|*.csv",
+            FileName = $"ScorpioDiskReport_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            ReportExportService.ExportCsv(dlg.FileName, Extensions, CurrentRoot);
+            StatusMessage = $"Exported CSV report to {dlg.FileName}";
+        }
+    }
+
+    [RelayCommand]
+    public void ExportJson()
+    {
+        if (CurrentRoot == null)
+        {
+            MessageBox.Show("Please scan a drive or folder first.", "Export Report", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export Scan Report (JSON)",
+            Filter = "JSON File (*.json)|*.json",
+            FileName = $"ScorpioDiskReport_{DateTime.Now:yyyyMMdd_HHmm}.json"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            ReportExportService.ExportJson(dlg.FileName, Extensions, CurrentRoot);
+            StatusMessage = $"Exported JSON report to {dlg.FileName}";
+        }
     }
 }
