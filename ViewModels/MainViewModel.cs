@@ -54,10 +54,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _showFreeAndUnknown = true;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBusy))]
-    private bool _isFindingDuplicates;
-
     public bool IsBusy => IsScanning || IsFindingDuplicates;
 
     [ObservableProperty]
