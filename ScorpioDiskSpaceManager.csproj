@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <Resource Include="brand_assets\windows\scorpio_app.ico" />
+    <Resource Include="brand_assets\windows\scorpio_windows_logo_256.png" />
+    <Resource Include="brand_assets\banners\scorpio_windows_banner_1280x720.png" />
   </ItemGroup>
 
   <ItemGroup>

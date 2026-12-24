@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🦂 Scorpio Disk Space Manager
+<img src="brand_assets/banners/scorpio_web_banner_1920x640.png" alt="Scorpio Disk Space Manager Banner" width="100%" />
+
+# Scorpio Disk Space Manager
 
 **A fast, WinDirStat-inspired Windows desktop app to analyze and visualize disk space usage.**
 

@@ -156,7 +156,11 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="🦂 Scorpio Disk Space Manager" FontSize="17" FontWeight="Bold"
+                    <Image Source="/brand_assets/windows/scorpio_windows_logo_256.png"
+                           Width="28" Height="28" Margin="0,0,10,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           VerticalAlignment="Center"/>
+                    <TextBlock Text="Scorpio Disk Space Manager" FontSize="17" FontWeight="Bold"
                                VerticalAlignment="Center" Margin="0,0,18,0"/>
                     <Button Style="{StaticResource ToolbarButton}" Content="✖ Cancel"
                             Command="{Binding CancelScanCommand}"
